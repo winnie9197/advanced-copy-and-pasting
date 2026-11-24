@@ -6,6 +6,13 @@ type: note
 
 > Append-only progress. Newest first.
 
+## 2026-11-21 — v0.1.3: toast + rename
+
+- Toast on successful copy: "Copied as Markdown" / "Copied code" / "Copied plain text". Fades at 1.5s, removed at 1.85s. Second toast replaces first. No toast on empty payload or clipboard write failure.
+- Renamed "Copy AI (Markdown)" → "Copy as Markdown" in context menu and manifest command description. Command ID unchanged (preserves any existing keyboard shortcut assignments).
+- 5 new tests (not 6 as first logged). 33 total.
+- Follow-up fixes: manifest version bumped to 0.1.3 (was still 0.1.2). Empty copy now shows "Nothing to copy" toast. "Copied" toast only fires when the write reports `ok: true`. README: "Copy AI" renamed in all steps; Files table corrected. 34 tests pass.
+
 ## 2026-11-19 — Fix: right-click copy left old clipboard
 
 - Root cause: `offscreen.js` used `navigator.clipboard.*` — offscreen docs never have focus, so both calls rejected silently. Now `execCommand('copy')` + copy-event `setData` (plain + html).

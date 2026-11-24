@@ -56,6 +56,42 @@ describe('background — context menu + commands', () => {
     assert.equal(c.calls.runtimeMsgs.length, 1);
   });
 
+  it('sends toast to tab after successful write', async () => {
+    for (const [id, label] of [['copy-ai', 'Copied as Markdown'], ['copy-code', 'Copied code'], ['copy-plain', 'Copied plain text']]) {
+      const c = boot();
+      c.contextMenus.onClicked.fire({ menuItemId: id }, { id: 3 });
+      await tick(); await tick();
+      const toasts = c.calls.tabMsgs.filter((m) => m.m.action === 'toast');
+      assert.equal(toasts.length, 1, `${id} should produce one toast`);
+      assert.equal(toasts[0].id, 3);
+      assert.equal(toasts[0].m.message, label);
+    }
+  });
+
+  it('no toast when clipboard write fails', async () => {
+    const c = boot({ offscreenReply: { ok: false, error: 'blocked' } });
+    c.contextMenus.onClicked.fire({ menuItemId: 'copy-ai' }, { id: 3 });
+    await tick(); await tick();
+    const toasts = c.calls.tabMsgs.filter((m) => m.m.action === 'toast');
+    assert.equal(toasts.length, 0);
+  });
+
+  it('empty payload shows "Nothing to copy" toast', async () => {
+    const c = boot({ tabReply: (m) => (m.action === 'extract' ? { empty: true } : undefined) });
+    c.contextMenus.onClicked.fire({ menuItemId: 'copy-ai' }, { id: 3 });
+    await tick(); await tick();
+    const toasts = c.calls.tabMsgs.filter((m) => m.m.action === 'toast');
+    assert.deepEqual(toasts.map((t) => t.m.message), ['Nothing to copy']);
+    assert.equal(c.calls.runtimeMsgs.length, 0);
+  });
+
+  it('no toast when offscreen reply lacks ok', async () => {
+    const c = boot({ offscreenReply: {} });
+    c.contextMenus.onClicked.fire({ menuItemId: 'copy-ai' }, { id: 3 });
+    await tick(); await tick();
+    assert.equal(c.calls.tabMsgs.filter((m) => m.m.action === 'toast').length, 0);
+  });
+
   it('reuses an existing offscreen doc', async () => {
     const c = boot();
     c.contextMenus.onClicked.fire({ menuItemId: 'copy-ai' }, { id: 3 });

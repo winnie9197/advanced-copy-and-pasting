@@ -2,7 +2,7 @@
 node_modules/
 
 # Internal notes — strategy, status, working docs. Not for the public repo.
-_internal/
+internal_docs/
 
 # Logs & debug output
 *.log

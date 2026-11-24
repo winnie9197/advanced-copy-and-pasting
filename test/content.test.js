@@ -8,7 +8,7 @@ function boot(html) {
   const listeners = [];
   const chrome = { runtime: { onMessage: { addListener: (f) => listeners.push(f) } } };
   const Adv = { ...AdvancedCopy, extractNow: () => AdvancedCopy.extractNow(win) };
-  runScript('content.js', { chrome, AdvancedCopy: Adv });
+  runScript('content.js', { chrome, AdvancedCopy: Adv, document: doc, setTimeout: () => {} });
   const ask = (msg) => { let r; listeners[0](msg, {}, (x) => { r = x; }); return r; };
   return { win, doc, ask };
 }
@@ -37,5 +37,22 @@ describe('content script', () => {
   it('ignores unrelated messages', () => {
     const { ask } = boot();
     assert.equal(ask({ target: 'offscreen', action: 'write' }), undefined);
+  });
+
+  it('toast message creates element with correct text', () => {
+    const { doc, ask } = boot();
+    ask({ action: 'toast', message: 'Copied as Markdown' });
+    const el = doc.getElementById('__ac_toast__');
+    assert.ok(el, 'toast element created');
+    assert.equal(el.textContent, 'Copied as Markdown');
+  });
+
+  it('second toast replaces first', () => {
+    const { doc, ask } = boot();
+    ask({ action: 'toast', message: 'First' });
+    ask({ action: 'toast', message: 'Second' });
+    const els = doc.querySelectorAll('#__ac_toast__');
+    assert.equal(els.length, 1);
+    assert.equal(els[0].textContent, 'Second');
   });
 });

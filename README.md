@@ -16,7 +16,7 @@ Job: *I found text. I need it in the next tool, clean, now.* These are the 80/20
 
 | ID | Story | Done when |
 | --- | --- | --- |
-| US1 | Select a docs/blog/GitHub slice → `Copy AI` → paste into an LLM | Title, URL, headings, lists, links, fences; no nav/chrome |
+| US1 | Select a docs/blog/GitHub slice → `Copy as Markdown` → paste into an LLM | Title, URL, headings, lists, links, fences; no nav/chrome |
 | US2 | Select a snippet → `Copy code` → paste into editor/LLM | Indentation survives; lang hint only if free |
 | US3 | Select messy web text → `Copy plain` | Readable paragraphs, chrome gone |
 | US4 | No selection → same shortcut reads clipboard HTML/plain | Second slice, not required to start |
@@ -43,16 +43,16 @@ python3 -m http.server 8765
 
 | Step | Action | Expect |
 | --- | --- | --- |
-| 1 | Select the article (heading through table). Right-click → **Copy AI (Markdown)** | Paste into a text editor: YAML frontmatter (`title`, `source`, `clipped`), `# Fixture heading`, list, fenced `js` block, pipe table, `![red dot](...)`. No “Skip this chrome” / footer. |
+| 1 | Select the article (heading through table). Right-click → **Copy as Markdown** | Paste into a text editor: YAML frontmatter (`title`, `source`, `clipped`), `# Fixture heading`, list, fenced `js` block, pipe table, `![red dot](...)`. No “Skip this chrome” / footer. |
 | 2 | Select only the code block. **Copy code** (menu or `Alt+Shift+X`) | Paste is raw source with indentation, no fences required. |
 | 3 | Same selection. **Copy plain** (`Alt+Shift+P`) | Paragraphs / links as `text (url)`, no YAML. |
-| 4 | Click in the page with **no selection**. **Copy AI** | Whole article (not nav/footer). Same Markdown shape as step 1. |
+| 4 | Click in the page with **no selection**. **Copy as Markdown** | Whole article (not nav/footer). Same Markdown shape as step 1. |
 | 5 | Paste into Obsidian or a Markdown note | Frontmatter + GFM render. |
 | 6 | Paste into Claude / Cursor / Slack | `text/plain` is the Markdown/plain string. |
 
 Shortcuts (macOS: Option instead of Alt if the OS steals the key — set them under **Extensions → Keyboard shortcuts**):
 
-- `Alt+Shift+C` — Copy AI
+- `Alt+Shift+C` — Copy as Markdown
 - `Alt+Shift+X` — Copy code
 - `Alt+Shift+P` — Copy plain
 
@@ -75,8 +75,10 @@ Not in this build: OCR, PDF, RTF, clipboard-read fallback, wikilink toggle.
 | Path | Role |
 | --- | --- |
 | `manifest.json` | MV3 |
-| `content.js` | Extract + convert + clipboard write |
-| `background.js` | Menus + commands only |
+| `content.js` | Answers extract requests; shows toast |
+| `background.js` | Menus, shortcuts, toast trigger |
+| `core.js` | Extract + convert (all profiles) |
+| `offscreen.js` | Clipboard write (`execCommand`) |
 | `test.html` | Fixture |
 | `input-output-types.md` | I/O spec |
 | `CHANGELOG.md` / `STATUS.md` | Progress / snapshot |

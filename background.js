@@ -1,8 +1,10 @@
 const MENUS = [
-  { id: 'copy-ai', title: 'Copy AI (Markdown)', profile: 'ai' },
+  { id: 'copy-ai', title: 'Copy as Markdown', profile: 'ai' },
   { id: 'copy-code', title: 'Copy code', profile: 'code' },
   { id: 'copy-plain', title: 'Copy plain', profile: 'plain' },
 ];
+
+const TOAST_LABELS = { ai: 'Copied as Markdown', code: 'Copied code', plain: 'Copied plain text' };
 
 function ensureMenus() {
   chrome.contextMenus.removeAll(() => {
@@ -38,8 +40,15 @@ chrome.commands.onCommand.addListener((command, tab) => {
 
 async function copyTab(tabId, profile) {
   const result = await extract(tabId, profile);
-  if (!result || result.empty) return;
-  await writeOffscreen(result.plain, result.html);
+  if (!result) return;
+  if (result.empty) {
+    chrome.tabs.sendMessage(tabId, { action: 'toast', message: 'Nothing to copy' }).catch(() => {});
+    return;
+  }
+  const res = await writeOffscreen(result.plain, result.html);
+  if (res?.ok) {
+    chrome.tabs.sendMessage(tabId, { action: 'toast', message: TOAST_LABELS[profile] || 'Copied' }).catch(() => {});
+  }
 }
 
 async function extract(tabId, profile) {
@@ -63,6 +72,7 @@ async function writeOffscreen(plain, html) {
     html,
   });
   if (!res?.ok) console.warn('[Advanced Copying] clipboard write failed:', res?.error);
+  return res;
 }
 
 async function ensureOffscreen() {
