@@ -8,7 +8,16 @@ type: logic
 
 ## Status
 
-**v0.1 clipboard path is live.** Chromium MV3. I/O from `input-output-types.md`.
+**Spec locked. Extension not scaffolded yet.** Next build step is a Chromium MV3 content script + menu/commands, then Load unpacked (below).
+
+## Product (0–1)
+
+- **Job:** select text → one shortcut → clean paste into LLM/editor/Slack.
+- **Surface:** Chromium only (Chrome, Edge, Brave, Arc) on Windows / macOS / Linux.
+- **Out:** `ClipboardItem` with `text/plain` always + `text/html` cheap second. Write in the **content script** on the user gesture.
+- **In:** DOM `Selection` / `Range.cloneContents()`. Clipboard-read fallback is story 4, second slice.
+- **Profiles:** `Copy AI` · `Copy code` · `Copy plain`. Persist last-used profile only.
+- **Not 0–1:** Safari/Firefox/iOS apps, sync, OCR, PDF, download, history, accounts, tables-as-spreadsheets, background clipboard writes.
 
 ## User stories in scope
 
