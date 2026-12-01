@@ -9,9 +9,12 @@
     "test:content": "node --test test/content.test.js",
     "test:background": "node --test test/background.test.js",
     "test:clipboard": "node --test test/offscreen-write.test.js",
-    "test:golden": "node --test test/golden.test.js"
+    "test:golden": "node --test test/golden.test.js",
+    "test:honesty": "node --test test/honesty.test.js",
+    "pack": "node scripts/pack.mjs"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "jsdom": "^25.0.1"
   }
 }

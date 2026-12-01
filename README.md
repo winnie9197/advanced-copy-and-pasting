@@ -6,17 +6,25 @@ type: logic
 
 > Load unpacked, copy a selection, paste Markdown. Local only. No accounts.
 
+## Why it's different
+
+- **No LLM. No network. No keys.** Formatting isn't *guessed* by an AI — it's **read** straight from the page's own DOM tree. The browser already parsed the HTML into `<h2>`, `<pre>`, `<table>`, `<a href>`; the extension inherits that structure instead of re-inferring it from text.
+- **Deterministic, not probabilistic.** DOM tag → typed node → Markdown is a pure round-trip. Same page, same output, every time. No hallucinated headings, no rewritten code, no token limits.
+- **Private by construction.** Nothing you copy leaves the machine — there's no server to send it to.
+- **Faster and higher-fidelity than an AI parser** for this job: code comes from the real `<pre>` bytes (indentation intact), not a model's reconstruction.
+- **Honest limit:** it's only as good as the page's semantic HTML. Sites that fake headings with styled `<div>`s or render code as `<span>` soup come out flatter — there's no AI to infer intent the markup never states. That's the deliberate trade for speed, privacy, and determinism.
+
 ## Status
 
-**Spec locked. Extension not scaffolded yet.** Next build step is a Chromium MV3 content script + menu/commands, then Load unpacked (below).
+**v0.1.4 — sideload zip.** Chromium MV3. Load unpacked (below). Local only. No accounts.
 
 ## Product (0–1)
 
 - **Job:** select text → one shortcut → clean paste into LLM/editor/Slack.
 - **Surface:** Chromium only (Chrome, Edge, Brave, Arc) on Windows / macOS / Linux.
-- **Out:** `ClipboardItem` with `text/plain` always + `text/html` cheap second. Write in the **content script** on the user gesture.
+- **Out:** `text/plain` always + `text/html` second. Write in the **offscreen** document (`execCommand('copy')`).
 - **In:** DOM `Selection` / `Range.cloneContents()`. Clipboard-read fallback is story 4, second slice.
-- **Profiles:** `Copy AI` · `Copy code` · `Copy plain`. Persist last-used profile only.
+- **Profiles:** `Copy as Markdown` · `Copy code` · `Copy plain`.
 - **Not 0–1:** Safari/Firefox/iOS apps, sync, OCR, PDF, download, history, accounts, tables-as-spreadsheets, background clipboard writes.
 
 ## User stories in scope
@@ -37,7 +45,7 @@ v0.1 aims at US1–US3 + US5. US4 stays second slice (clipboard-read). No-select
 
 1. Chrome or Edge → `chrome://extensions` (or `edge://extensions`).
 2. Developer mode on.
-3. **Load unpacked** → this folder (`34_Advanced_Copying`).
+3. **Load unpacked** → this folder (development), or the unzipped **v0.1.4 pack** from `npm run pack` (`manifest.json` at the folder root; JS is minified).
 4. Confirm **Advanced Copying** is enabled.
 5. Serve the fixture (content scripts do not run on `file://` unless you flip “Allow access to file URLs”):
 
@@ -75,9 +83,19 @@ After code edits: Extensions page → refresh icon on this card, then reload `te
 | --- | --- |
 | Selection, else `article` / `main` / `[role=main]` | `text/plain` always |
 | Headings, lists, links, `pre`/`code`, simple tables, image alt+src | `text/html` second |
-| Skip nav/header/footer/script | Profiles: AI = GFM + frontmatter; code; plain |
+| Skip nav/header/footer/script | Profiles: Markdown = GFM + frontmatter; code; plain |
 
 Not in this build: OCR, PDF, RTF, clipboard-read fallback, wikilink toggle.
+
+## License & privacy
+
+Copyright © 2026 LILO Labs. All rights reserved.
+
+Personal use on desktop/laptop Chromium (Chrome, Edge, Brave, Arc) you control. Not licensed for organization-wide or team rollout — contact LILO Labs for that. No redistribution as a product.
+
+No warranty. Provided as-is. No obligation to update or support.
+
+Privacy: no data collected or transmitted. All processing is local.
 
 ## Files
 
@@ -87,7 +105,7 @@ Not in this build: OCR, PDF, RTF, clipboard-read fallback, wikilink toggle.
 | `content.js` | Answers extract requests; shows toast |
 | `background.js` | Menus, shortcuts, toast trigger |
 | `core.js` | Extract + convert (all profiles) |
-| `offscreen.js` | Clipboard write (`execCommand`) |
-| `test.html` | Fixture |
-| `input-output-types.md` | I/O spec |
-| `CHANGELOG.md` / `STATUS.md` | Progress / snapshot |
+| `offscreen.js` / `offscreen.html` | Clipboard write (`execCommand`) |
+| `test.html` | Fixture (dev; not required to run the extension) |
+| `CHANGELOG.md` | Built versions |
+| `LICENSE.txt` | Personal-use license |
