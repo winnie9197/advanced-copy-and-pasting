@@ -3,6 +3,9 @@ node_modules/
 
 # Internal notes — strategy, status, working docs. Not for the public repo.
 internal_docs/
+.cursorrules
+.cursor/
+.claude/
 
 # Logs & debug output
 *.log
