@@ -6,6 +6,12 @@ type: note
 
 > Append-only progress. Newest first.
 
+## 2026-12-01 — v0.1.4: listing + sideload zip + release
+
+- LICENSE.txt personal use (LILO Labs, not org-wide). Repo README matches the running extension. Buyer zip uses `README.sideload.md` (no lab paths, no `test.html`).
+- `npm run pack` minifies, bundles core+content, zip name from `manifest.version`. `npm test` packs to a temp dir (does not clobber `dist/`).
+- `npm run release` is the only Gumroad path: CHANGELOG/manifest/README version lock, tests, pack, inner-zip checks, `dist/SHIP.txt`.
+
 ## 2026-11-21 — v0.1.3: toast + rename
 
 - Toast on successful copy: "Copied as Markdown" / "Copied code" / "Copied plain text". Fades at 1.5s, removed at 1.85s. Second toast replaces first. No toast on empty payload or clipboard write failure.

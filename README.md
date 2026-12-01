@@ -107,5 +107,6 @@ Privacy: no data collected or transmitted. All processing is local.
 | `core.js` | Extract + convert (all profiles) |
 | `offscreen.js` / `offscreen.html` | Clipboard write (`execCommand`) |
 | `test.html` | Fixture (dev; not required to run the extension) |
+| `README.sideload.md` | Buyer README (copied into the zip as `README.md`) |
 | `CHANGELOG.md` | Built versions |
 | `LICENSE.txt` | Personal-use license |

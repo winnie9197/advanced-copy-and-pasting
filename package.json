@@ -11,7 +11,8 @@
     "test:clipboard": "node --test test/offscreen-write.test.js",
     "test:golden": "node --test test/golden.test.js",
     "test:honesty": "node --test test/honesty.test.js",
-    "pack": "node scripts/pack.mjs"
+    "pack": "node scripts/pack.mjs",
+    "release": "node scripts/release.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

@@ -5,8 +5,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.join(fileURLToPath(new URL('.', import.meta.url)), '..');
-const outDir = path.join(root, 'dist', 'ext');
-const zipPath = path.join(root, 'dist', 'advanced-copying-0.1.4.zip');
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
+const version = manifest.version;
+const outRoot = process.env.PACK_OUT || path.join(root, 'dist');
+const outDir = path.join(outRoot, 'ext');
+const zipPath = path.join(outRoot, `advanced-copying-${version}.zip`);
+const sideloadReadme = path.join(root, 'README.sideload.md');
+
+if (!fs.existsSync(sideloadReadme)) {
+  throw new Error('README.sideload.md missing — refusing to pack the lab README');
+}
 
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
@@ -45,11 +53,11 @@ await esbuild.build({
   outfile: path.join(outDir, 'offscreen.js'),
 });
 
-const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
 manifest.content_scripts[0].js = ['content.js'];
 fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest));
 
-for (const f of ['offscreen.html', 'README.md', 'CHANGELOG.md', 'LICENSE.txt']) {
+fs.copyFileSync(sideloadReadme, path.join(outDir, 'README.md'));
+for (const f of ['offscreen.html', 'CHANGELOG.md', 'LICENSE.txt']) {
   fs.copyFileSync(path.join(root, f), path.join(outDir, f));
 }
 fs.cpSync(path.join(root, 'icons'), path.join(outDir, 'icons'), { recursive: true });

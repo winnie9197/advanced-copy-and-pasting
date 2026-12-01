@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Advanced Copying",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Select → copy as clean Markdown, code, or plain text.",
   "permissions": ["clipboardWrite", "contextMenus", "offscreen", "scripting", "activeTab"],
   "host_permissions": ["<all_urls>"],
