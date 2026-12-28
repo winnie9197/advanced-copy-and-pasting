@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Advanced Copying — DOM types</title>
+  <style>
+    html { color-scheme: light; }
+    body { font: 14px/1.4 system-ui; max-width: 52rem; margin: 1rem auto; color: #111; background: #fff; }
+    [data-case] { border: 1px solid #ccc; padding: .5rem .75rem; margin: .5rem 0; background: #fff; color: #111; }
+    [data-case]::before { content: attr(data-case); display: block; font: 12px ui-monospace, monospace; color: #555; }
+    #bar { position: sticky; top: 0; background: #fff; padding: .5rem 0; border-bottom: 1px solid #ddd; }
+    .pass { background: #e8f8ee; }
+    .fail { background: #fde8e8; }
+    pre { white-space: pre-wrap; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div id="bar">
+    <p>Open via http (not file://). Click <b>Run in this browser</b> — measures <code>walk()</code> in Chrome, not jsdom. Copy as Markdown is a second check (extension).</p>
+    <button type="button" id="run">Run in this browser</button>
+    <span id="summary"></span>
+  </div>
+  <article id="cases">
+    <div data-case="F1-h1" data-expect='[{"t":"h","n":1,"v":"Heading 1"}]'><h1>Heading 1</h1></div>
+    <div data-case="F1-h2" data-expect='[{"t":"h","n":2,"v":"Heading 2"}]'><h2>Heading 2</h2></div>
+    <div data-case="F1-h3" data-expect='[{"t":"h","n":3,"v":"Heading 3"}]'><h3>Heading 3</h3></div>
+    <div data-case="F1-h4" data-expect='[{"t":"h","n":4,"v":"Heading 4"}]'><h4>Heading 4</h4></div>
+    <div data-case="F1-h5" data-expect='[{"t":"h","n":5,"v":"Heading 5"}]'><h5>Heading 5</h5></div>
+    <div data-case="F1-h6" data-expect='[{"t":"h","n":6,"v":"Heading 6"}]'><h6>Heading 6</h6></div>
+    <div data-case="F2-p" data-expect='[{"t":"p","v":"Plain paragraph."}]'><p>Plain paragraph.</p></div>
+    <div data-case="F3-ul" data-expect='[{"t":"li","v":"Uno","ordered":false},{"t":"li","v":"Dos","ordered":false}]'><ul><li>Uno</li><li>Dos</li></ul></div>
+    <div data-case="F3-ol" data-expect='[{"t":"li","v":"One","ordered":true},{"t":"li","v":"Two","ordered":true}]'><ol><li>One</li><li>Two</li></ol></div>
+    <div data-case="F3-nested" data-expect='[{"t":"li","v":"ParentNested","ordered":false}]'><ul><li>Parent<ul><li>Nested</li></ul></li></ul></div>
+    <div data-case="F4-a" data-expect='[{"t":"a","v":"note","href":"https://example.com/note"}]'><a href="https://example.com/note">note</a></div>
+    <div data-case="F5-pre" data-expect='[{"t":"code","v":"const n = 1;","lang":"js"}]'><pre><code class="language-js">const n = 1;</code></pre></div>
+    <div data-case="F7-code" data-expect='[{"t":"p","v":"`inline`"}]'><code>inline</code></div>
+    <div data-case="F7-em" data-expect='[{"t":"p","v":"emph"}]'><em>emph</em></div>
+    <div data-case="F7-strong" data-expect='[{"t":"p","v":"bold"}]'><strong>bold</strong></div>
+    <div data-case="F8-table" data-expect='[{"t":"table","rows":[["A","B"],["1","2"]]}]'><table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table></div>
+    <div data-case="F10-img" data-expect='[{"t":"img","alt":"dot","src":"https://example.com/dot.png"}]'><img alt="dot" src="https://example.com/dot.png"></div>
+    <div data-case="F11-nav" data-expect='[]'><nav>Skip nav</nav></div>
+    <div data-case="F12-hidden" data-expect='[]'><p hidden>Hidden</p></div>
+    <div data-case="F15-quote" data-expect='[{"t":"p","v":"Quoted"}]'><blockquote><p>Quoted</p></blockquote></div>
+    <div data-case="F15-hr" data-expect='[]'><hr></div>
+    <div data-case="F15-iframe" data-expect='[]'><iframe src="https://example.com/"></iframe></div>
+  </article>
+  <pre id="log"></pre>
+  <script src="../core.js"></script>
+  <script>
+    function run() {
+      const log = [];
+      let pass = 0, fail = 0;
+      for (const el of document.querySelectorAll('[data-case]')) {
+        const nodes = [];
+        AdvancedCopy.walk(el, nodes);
+        const expect = JSON.parse(el.getAttribute('data-expect'));
+        const ok = JSON.stringify(nodes) === JSON.stringify(expect);
+        el.className = ok ? 'pass' : 'fail';
+        if (ok) pass++; else fail++;
+        if (!ok) log.push(el.dataset.case + '\n  got ' + JSON.stringify(nodes) + '\n  exp ' + JSON.stringify(expect));
+      }
+      document.getElementById('summary').textContent = pass + ' pass / ' + fail + ' fail';
+      document.getElementById('log').textContent = log.join('\n\n') || 'all match';
+    }
+    document.getElementById('run').onclick = run;
+  </script>
+</body>
+</html>

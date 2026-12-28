@@ -1,0 +1,7 @@
+Copyright © 2026 LILO Labs. All rights reserved.
+
+Personal use on desktop/laptop Chromium (Chrome, Edge, Brave, Arc) you control. Not licensed for organization-wide or team rollout — contact LILO Labs for that. No redistribution as a product.
+
+No warranty. Provided as-is. No obligation to update or support.
+
+Privacy: no data collected or transmitted. All processing is local.

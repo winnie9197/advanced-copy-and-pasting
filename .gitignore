@@ -5,6 +5,7 @@ node_modules/
 internal_docs/
 .cursorrules
 .cursor/
+.github/
 .claude/
 
 # Logs & debug output
@@ -30,3 +31,7 @@ Thumbs.db
 dist/
 build/
 *.zip
+
+# Miscellaneous
+README.sideload.md
+package-lock.json
